@@ -5,40 +5,55 @@
 
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTheme } from "@/design-system/ThemeProvider";
 import { Icon } from "@/design-system/Icon";
 import { Card } from "@/design-system/primitives";
 import { COMPANY_NAME, type LegalDocument } from "@/lib/legal";
 
-type PeerLink = { href: string; label: string };
+type PeerLink = { href: "/privacy" | "/terms" | "/disclosures"; label: string; labelEs: string };
 
 interface Props {
   doc: LegalDocument;
+  docEs: LegalDocument;
   // Cross-links shown in a thin footer band so users can hop between
   // Privacy / Terms / Disclosures without going back to Settings.
   peers?: PeerLink[];
 }
 
-export function LegalDocumentView({ doc, peers = [] }: Props) {
+export function LegalDocumentView({ doc: docEn, docEs, peers = [] }: Props) {
   const { t } = useTheme();
   const router = useRouter();
+  const { lang } = useLocalSearchParams<{ lang?: string }>();
+  const es = lang === "es";
+  const doc = es ? docEs : docEn;
+  const backLabel = es ? "Volver" : "Back";
+  const switchLabel = es ? "English" : "Español";
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top"]}>
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 80, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Back button — matches the credit-pull pattern */}
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={12}
-          accessibilityLabel="Back"
-          style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
-        >
-          <Icon name="arrowL" size={14} color={t.brand} />
-          <Text style={{ color: t.brand, fontWeight: "700", fontSize: 13 }}>Back</Text>
-        </Pressable>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel={backLabel}
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44 }}
+          >
+            <Icon name="arrowL" size={14} color={t.brand} />
+            <Text style={{ color: t.brand, fontWeight: "700", fontSize: 13 }}>{backLabel}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.setParams({ lang: es ? "en" : "es" })}
+            accessibilityRole="button"
+            accessibilityLabel={switchLabel}
+            style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 8 }}
+          >
+            <Text style={{ color: t.brand, fontWeight: "700", fontSize: 14 }}>{switchLabel}</Text>
+          </Pressable>
+        </View>
 
         {/* Eyebrow + title + effective-date subtitle */}
         <View style={{ gap: 6 }}>
@@ -65,11 +80,11 @@ export function LegalDocumentView({ doc, peers = [] }: Props) {
             {doc.title}
           </Text>
           <Text style={{ fontSize: 12, color: t.ink3, marginTop: 2 }}>
-            Effective {doc.effectiveDate} · v1.0
+            {es ? "Fecha de vigencia" : "Effective"} {doc.effectiveDate}
           </Text>
         </View>
 
-        {/* Preamble (entity / contact / approver block) */}
+        {/* Preamble (entity, contact and version) */}
         {doc.preamble ? (
           <Card pad={14}>
             <Text style={{ fontSize: 12.5, color: t.ink2, lineHeight: 19 }}>
@@ -122,12 +137,13 @@ export function LegalDocumentView({ doc, peers = [] }: Props) {
                 color: t.ink3,
               }}
             >
-              Also read
+              {es ? "Lea también" : "Also read"}
             </Text>
             {peers.map((p) => (
               <Pressable
                 key={p.href}
-                onPress={() => router.push(p.href as never)}
+                accessibilityRole="link"
+                onPress={() => router.push({ pathname: p.href, params: { lang: es ? "es" : "en" } })}
                 style={({ pressed }) => ({
                   flexDirection: "row",
                   alignItems: "center",
@@ -153,7 +169,7 @@ export function LegalDocumentView({ doc, peers = [] }: Props) {
                   <Icon name="doc" size={14} color={t.ink2} />
                 </View>
                 <Text style={{ flex: 1, fontSize: 13, fontWeight: "600", color: t.ink }}>
-                  {p.label}
+                  {es ? p.labelEs : p.label}
                 </Text>
                 <Icon name="chevR" size={14} color={t.ink4} />
               </Pressable>
