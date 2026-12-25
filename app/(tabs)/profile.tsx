@@ -7,6 +7,7 @@ import { Avatar, Card, SectionLabel } from "@/design-system/primitives";
 import { Icon } from "@/design-system/Icon";
 import { useCreditCurrent, useMe } from "@/hooks/useApi";
 import { Role } from "@/lib/enums.generated";
+import { FUNDING_AI_DISCLOSURE, PRIVACY_POLICY, TERMS_AND_CONDITIONS } from "@/lib/legal";
 import { TopBar } from "@/components/TopBar";
 import { creditDisplayFromCredit } from "@/lib/creditDisplay";
 import { openSystemNotificationSettings, usePushRegistration } from "@/lib/notifications";
@@ -65,9 +66,9 @@ export default function Profile() {
   // accepted at sign-up. Tapping opens the full prose with peer
   // cross-links between Privacy / Terms / Disclosures.
   const LEGAL_ROWS: AccountRow[] = [
-    { label: "Privacy Policy", desc: "Effective May 19, 2026 · v1.0", icon: "doc", onPress: () => router.push("/privacy") },
-    { label: "Terms & Conditions", desc: "Effective May 19, 2026 · v1.0", icon: "doc", onPress: () => router.push("/terms") },
-    { label: "Funding / AI / Communications Disclosure", desc: "Effective May 19, 2026 · v1.0", icon: "doc", onPress: () => router.push("/disclosures") },
+    { label: "Privacy Policy", desc: `Effective ${PRIVACY_POLICY.effectiveDate}`, icon: "doc", onPress: () => router.push("/privacy") },
+    { label: "Terms & Conditions", desc: `Effective ${TERMS_AND_CONDITIONS.effectiveDate}`, icon: "doc", onPress: () => router.push("/terms") },
+    { label: "Funding / AI / Communications Disclosure", desc: `Effective ${FUNDING_AI_DISCLOSURE.effectiveDate}`, icon: "doc", onPress: () => router.push("/disclosures") },
   ];
 
   const handleSignOut = () => {
