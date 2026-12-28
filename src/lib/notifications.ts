@@ -181,6 +181,15 @@ export function usePushTapHandler(): void {
     data: { kind?: string; thread_id?: string; loan_id?: string | null; deal_id?: string | null } | undefined,
   ) => {
     if (!data) return;
+    if (data.kind === "lead_response") {
+      // The alert is an invalidation only. Always use the authenticated staff
+      // queue. Never follow payload URLs, file identifiers or account hints.
+      if (me?.role === Role.SUPER_ADMIN || me?.role === Role.LOAN_EXEC) {
+        void Linking.openURL("https://app.qualifiedcommercial.com/messages?view=response")
+          .catch(() => { /* The durable staff bell remains available. */ });
+      }
+      return;
+    }
     const isOperator = me?.role === Role.BROKER || me?.role === Role.SUPER_ADMIN || me?.role === Role.LOAN_EXEC;
     // (L) Loan workspace message — the funding-team thread, multi-party.
     if (data.kind === "loan_chat_message" && data.loan_id) {
